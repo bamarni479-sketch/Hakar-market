@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هەکار مارکێت | سیستەمێ ڕێڤەبرنا قەرزان</title>
+    <!-- PWA Meta Tags for App-like experience on Mobile -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="هەکار مارکێت">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Print styles for reporting */
+        @media print {
+            body {
+                background-color: #ffffff;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .card-shadow {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-inner text-white">
+                    <i class="fa-solid fa-store text-xl sm:text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">هەکار مارکێت</h1>
+                    <p class="text-xs sm:text-sm text-slate-400">سیستەمێ ڕێڤەبرنا قەرزێن خەلکی و شەرکان</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="hidden sm:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-sm text-slate-300">
+                    <i class="fa-regular fa-calendar-days text-emerald-400"></i>
+                    <span id="currentDateDisplay"></span>
+                </div>
+                <button onclick="exportBackup()" title="پاشەکەوتکرنا داتایان (Backup)" class="flex items-center gap-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 px-3 py-2 rounded-xl border border-emerald-500/30 transition text-sm font-medium shadow-sm">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden md:inline">پاشەکەوتکرن</span>
+                </button>
+                <label title="ڤەگەڕاندنا داتایان (Restore)" class="cursor-pointer flex items-center gap-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 px-3 py-2 rounded-xl border border-blue-500/30 transition text-sm font-medium shadow-sm">
+                    <i class="fa-solid fa-upload"></i>
+                    <span class="hidden md:inline">ڤەگەڕاندن</span>
+                    <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
+                </label>
+                <button onclick="window.print()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-xl border border-slate-700 transition text-sm font-medium shadow-sm">
+                    <i class="fa-solid fa-print text-slate-300"></i>
+                    <span class="hidden sm:inline">چاپکرنا ڕاپۆرتێ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Header (Visible only when printing) -->
+    <div class="print-only text-center mb-6 border-b pb-4">
+        <h1 class="text-2xl font-bold text-slate-900">هەکار مارکێت - ڕاپۆرتا قەرزان</h1>
+        <p class="text-sm text-slate-600 mt-1">بەروار: <span id="printDateDisplay"></span></p>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Dashboard Summary Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
+            <!-- Customer Debts (Receivables) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 card-shadow relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-emerald-500"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-slate-500">سەرجەمێ قەرزێن خەلکی</span>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i class="fa-solid fa-hand-holding-dollar text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <h2 id="totalCustomersDebt" class="text-2xl sm:text-3xl font-bold text-slate-900">0 د.ع</h2>
+                </div>
+                <p class="text-xs text-emerald-600 mt-2 font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-down-left"></i>
+                    <span id="customerCountBadge">0 هەژمار</span> (پارێ مە ل دەف خەلکی)
+                </p>
+            </div>
+
+            <!-- Company Debts (Payables) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 card-shadow relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-rose-500"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-slate-500">سەرجەمێ قەرزێن شەرکان</span>
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <i class="fa-solid fa-building-columns text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <h2 id="totalCompaniesDebt" class="text-2xl sm:text-3xl font-bold text-slate-900">0 د.ع</h2>
+                </div>
+                <p class="text-xs text-rose-600 mt-2 font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-up-right"></i>
+                    <span id="companyCountBadge">0 شەرکە</span> (پارێ شەرکان ل سەر مە)
+                </p>
+            </div>
+
+            <!-- Net Balance -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 card-shadow relative overflow-hidden">
+                <div id="netBalanceAccent" class="absolute top-0 left-0 w-1.5 h-full bg-blue-600"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-slate-500">بالانسێ گشتی</span>
+                    <div id="netBalanceIconBg" class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i class="fa-solid fa-scale-balanced text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <h2 id="netBalanceValue" class="text-2xl sm:text-3xl font-bold text-slate-900">0 د.ع</h2>
+                </div>
+                <p id="netBalanceDesc" class="text-xs text-slate-500 mt-2 font-medium">
+                    جوداهیا قەرزێن خەلکی و شەرکان
+                </p>
+            </div>
+        </section>
+
+        <!-- Main Workspace Container -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 card-shadow overflow-hidden">
+            
+            <!-- Tabs & Actions Bar -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+                <!-- Navigation Tabs -->
+                <div class="flex bg-slate-100 p-1 rounded-xl w-full lg:w-auto">
+                    <button id="tabCustomers" onclick="switchTab('customer')" class="flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm">
+                        <i class="fa-solid fa-users"></i>
+                        <span>قەرزێن خەلکی</span>
+                    </button>
+                    <button id="tabCompanies" onclick="switchTab('company')" class="flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-truck-field"></i>
+                        <span>قەرزێن شەرکان</span>
+                    </button>
+                </div>
+
+                <!-- Search & Add Button -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                    <div class="relative flex-grow sm:w-64 md:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="لێگەڕیان ل ناڤ یان ژمارە..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm">
+                    </div>
+                    <button onclick="openAddAccountModal()" id="addBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>زێدەکرنا قەرزێ نووی</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Tab Title for Print -->
+            <div class="print-only px-5 py-3 bg-slate-50 border-b font-bold text-slate-800" id="printTabTitle">
+                لیستا قەرزێن خەلکی
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs sm:text-sm font-semibold">
+                            <th class="py-3.5 px-4 sm:px-6">#</th>
+                            <th class="py-3.5 px-4 sm:px-6">ناڤ</th>
+                            <th class="py-3.5 px-4 sm:px-6">ژمارا تەلەفۆنێ</th>
+                            <th class="py-3.5 px-4 sm:px-6">باقیێ قەرزی</th>
+                            <th class="py-3.5 px-4 sm:px-6 hidden md:table-cell">دووماهیک نویکرن</th>
+                            <th class="py-3.5 px-4 sm:px-6 text-center no-print">کردارەکان</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accountsTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Rendered dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-14 px-4 text-center">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
+                    <i class="fa-solid fa-folder-open text-2xl"></i>
+                </div>
+                <h3 class="text-slate-700 font-semibold text-base">چ تۆمار نەهاتنە دیتن</h3>
+                <p class="text-slate-500 text-sm mt-1">کرتە ل سەر دوگما «زێدەکرنا قەرزێ نووی» بکە بۆ تۆمارکرنا هەژمارەکا نووی.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500">
+            هەکار مارکێت &copy; <span id="footerYear"></span> — هەموو داتا ل سەر ئامیرێ تە ب شێوەیەکێ ئۆتۆماتیکی دپاراستینە.
+        </div>
+    </footer>
+
+    <!-- Modal 1: Add New Account / Debt -->
+    <div id="addAccountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-800" id="addModalTitle">زێدەکرنا قەرزێ نووی</h3>
+                <button onclick="closeModal('addAccountModal')" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-200/50">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="addAccountForm" onsubmit="handleAddAccount(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">ناڤ <span class="text-rose-500">*</span></label>
+                    <input type="text" id="accName" required placeholder="بۆ نموونە: ئەحمەد مەحمود" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">ژمارا تەلەفۆنێ</label>
+                    <input type="tel" id="accPhone" dir="ltr" placeholder="0750 000 0000" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm text-right">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">کوژمێ قەرزی (د.ع) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="accAmount" required min="0" step="250" placeholder="25000" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">بەروار <span class="text-rose-500">*</span></label>
+                        <input type="date" id="accDate" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">تێبینی</label>
+                    <textarea id="accNote" rows="2" placeholder="کەلوپەل، فاکتۆر، یان هەر زانیاریەکا دی..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">وێنێ وەسڵێ یان بەلگەی (ئارەزوومەندانە)</label>
+                    <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-300 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition overflow-hidden relative">
+                        <div id="accReceiptPlaceholder" class="flex flex-col items-center justify-center py-2 text-slate-500">
+                            <i class="fa-solid fa-camera text-xl mb-1 text-slate-400"></i>
+                            <span class="text-xs font-medium">وێنێ وەسڵێ هەلبژێرە یان بگرە</span>
+                        </div>
+                        <img id="accReceiptPreview" src="" alt="Receipt" class="hidden w-full h-full object-cover">
+                        <input type="file" id="accReceiptInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'accReceiptPreview', 'accReceiptPlaceholder')">
+                    </label>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('addAccountModal')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm transition">هەڵوەشاندنەوە</button>
+                    <button type="submit" id="saveAccountBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-sm">تۆمارکرن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Transaction (Add Payment / Add Debt) -->
+    <div id="transactionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">دانان / وەرگرتن</h3>
+                    <p id="txAccountName" class="text-xs text-slate-500 font-medium mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('transactionModal')" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-200/50">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="transactionForm" onsubmit="handleTransaction(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="txAccountId">
+                
+                <!-- Current Balance Preview -->
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between">
+                    <span class="text-sm text-slate-600">باقیێ نوکە:</span>
+                    <span id="txCurrentBalance" class="font-bold text-slate-900">0 د.ع</span>
+                </div>
+
+                <!-- Action Type Radio -->
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="txType" value="payment" checked class="peer sr-only">
+                        <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">
+                            <i class="fa-solid fa-minus-circle ml-1"></i> دانان (کێمکرن)
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="txType" value="debt" class="peer sr-only">
+                        <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition">
+                            <i class="fa-solid fa-plus-circle ml-1"></i> زێدەکرنا قەرزی
+                        </div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">کوژمە (د.ع) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="txAmount" required min="250" step="250" placeholder="10000" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">بەروار <span class="text-rose-500">*</span></label>
+                        <input type="date" id="txDate" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">تێبینی</label>
+                    <input type="text" id="txNote" placeholder="بۆ نموونە: پارێ نەقد دا، یان کڕینا کەلوپەلان" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1.5">وێنێ وەسڵێ یان بەلگەی (ئارەزوومەندانە)</label>
+                    <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-300 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition overflow-hidden relative">
+                        <div id="txReceiptPlaceholder" class="flex flex-col items-center justify-center py-2 text-slate-500">
+                            <i class="fa-solid fa-camera text-xl mb-1 text-slate-400"></i>
+                            <span class="text-xs font-medium">وێنێ وەسڵێ هەلبژێرە یان بگرە</span>
+                        </div>
+                        <img id="txReceiptPreview" src="" alt="Receipt" class="hidden w-full h-full object-cover">
+                        <input type="file" id="txReceiptInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'txReceiptPreview', 'txReceiptPlaceholder')">
+                    </label>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('transactionModal')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm transition">هەڵوەشاندنەوە</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition shadow-sm">تۆمارکرنا مامەڵێ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: History View -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">مێژوویا مامەڵان</h3>
+                    <p id="historyAccountName" class="text-xs text-slate-500 font-medium mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('historyModal')" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-200/50">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-grow">
+                <div id="historyList" class="space-y-3">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+                <span class="text-sm font-medium text-slate-600">باقیێ گشتی:</span>
+                <span id="historyTotalBalance" class="text-base font-bold text-slate-900">0 د.ع</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Custom Delete Confirmation (No native confirm()) -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden p-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-trash-can text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">پشتڕاستکرنا سڕینەوێ</h3>
+            <p class="text-sm text-slate-600 mb-6">تۆ دڵنیای تە دڤێت هەژمارا <span id="deleteTargetName" class="font-bold text-slate-900"></span> و هەموو مێژوویا وێ بسڕیەوە؟</p>
+            <input type="hidden" id="deleteTargetId">
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeModal('deleteModal')" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-sm transition">نەخێر</button>
+                <button onclick="confirmDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition shadow-sm">بەلێ، بسڕەوە</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Full-Size Receipt Image Viewer -->
+    <div id="imageViewerModal" onclick="closeModal('imageViewerModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 no-print">
+        <div class="relative max-w-2xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closeModal('imageViewerModal')" class="self-end mb-3 bg-white/10 hover:bg-white/20 text-white w-10 h-10 rounded-full flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <img id="viewerImageSrc" src="" alt="وەسڵ" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl border border-white/10 object-contain bg-slate-900">
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform translate-y-20 opacity-0 transition duration-300 pointer-events-none no-print">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">سەرکەوتیانە هاتە تۆمارکرن</span>
+    </div>
+
+    <script>
+        // Storage Key (updated version so new real data loads cleanly)
+        const STORAGE_KEY = 'hakar_market_debts_v2';
+
+        // App State
+        let currentTab = 'customer'; // 'customer' | 'company'
+        let accounts = [];
+
+        // Format Currency (IQD)
+        function formatIQD(amount) {
+            return Number(amount || 0).toLocaleString('en-US') + ' د.ع';
+        }
+
+        // Get Today's Date YYYY-MM-DD
+        function getTodayStr() {
+            const d = new Date();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${d.getFullYear()}-${month}-${day}`;
+        }
+
+        // Initial Data extracted directly from your screenshots (Hakar Market)
+        function getInitialData() {
+            const today = getTodayStr();
+            const list = [
+                // --- قەرزێن خەلکی (Customers / Give) ---
+                { type: 'customer', name: 'ستاندار/صالح A', phone: '0750 19', balance: 970250 },
+                { type: 'customer', name: 'ئالان خورشید', phone: '0750 12', balance: 78000 },
+                { type: 'customer', name: 'جولێت', phone: '0750', balance: 1700000 },
+                { type: 'customer', name: 'چیایی جیران', phone: '0750 4', balance: 215000 },
+                { type: 'customer', name: 'حجی ئاراس', phone: '0750 1', balance: 62500 },
+                { type: 'customer', name: 'ده‌یكا داهاتي', phone: '0750 5', balance: 90000 },
+                { type: 'customer', name: 'ده‌یكا شێرزاد', phone: '075', balance: 1062750 },
+                { type: 'customer', name: 'ده‌یكا كاروانی/سالم', phone: '0750 121 21212', balance: 45500 },
+                { type: 'customer', name: 'س/دیاری هه‌ڤال', phone: '0750 1', balance: 366000 },
+                { type: 'customer', name: 'سامی ابو نور', phone: '0750 1', balance: 184500 },
+                { type: 'customer', name: 'سه‌فه‌ر/برای شور', phone: '0775 40', balance: 172500 },
+                { type: 'customer', name: 'عبدالله جیران', phone: '0750 336 998', balance: 176250 },
+                { type: 'customer', name: 'كامیران /برایی', phone: '0750', balance: 1447750 },
+                { type: 'customer', name: 'مه‌روان مزیری', phone: '0750 45', balance: 171000 },
+                { type: 'customer', name: 'نصرت', phone: '0750 4', balance: 51500 },
+                { type: 'customer', name: 'وارهێل ئه‌نوه‌ر', phone: '0750 4', balance: 50000 },
+
+                // --- قەرزێن شەرکان (Companies / Get) ---
+                { type: 'company', name: 'ETi محمد', phone: '0750 428 4594', balance: 307000 },
+                { type: 'company', name: 'Evypa دورو', phone: '0750 8', balance: 84000 },
+                { type: 'company', name: 'Önlem', phone: '0750 457 9075', balance: 231000 },
+                { type: 'company', name: 'بانه/ یلجیدا', phone: '0750 195 8048', balance: 47000 },
+                { type: 'company', name: 'به‌وادی مریشك', phone: '0750 4', balance: 60000 },
+                { type: 'company', name: 'پاتوس', phone: '0750', balance: 100000 },
+                { type: 'company', name: 'تايكون', phone: '0750 71', balance: 50000 },
+                { type: 'company', name: 'جبسا العصير', phone: '0750', balance: 92000 },
+                { type: 'company', name: 'رحمه', phone: '0750 0', balance: 160000 },
+                { type: 'company', name: 'سامان كلينس', phone: '0754', balance: 100000 },
+                { type: 'company', name: 'شوف', phone: '0750 1', balance: 82500 },
+                { type: 'company', name: 'شينو سه‌فريات', phone: '0751 420 5519', balance: 50000 },
+                { type: 'company', name: 'طازج', phone: '0750 121 121544', balance: 59500 },
+                { type: 'company', name: 'كاڤين/ سپياتی', phone: '0750 0', balance: 40000 },
+                { type: 'company', name: 'كه‌سكين اغلو مر', phone: '0750', balance: 350000 },
+                { type: 'company', name: 'كونڤی', phone: '0750', balance: 400000 },
+                { type: 'company', name: 'محمود برنج', phone: '0750', balance: 800000 },
+                { type: 'company', name: 'نه‌زير توفك', phone: '0750 42', balance: 74000 },
+                { type: 'company', name: 'نه‌وار - Nawar', phone: '0750 12', balance: 45000 }
+            ];
+
+            return list.map((item, idx) => ({
+                id: 'acc_' + (idx + 1),
+                type: item.type,
+                name: item.name,
+                phone: item.phone,
+                balance: item.balance,
+                lastUpdated: today,
+                history: [
+                    {
+                        id: 'tx_' + (idx + 1),
+                        type: 'debt',
+                        amount: item.balance,
+                        date: today,
+                        note: 'حسابێ بەردەوام',
+                        receipt: null
+                    }
+                ]
+            }));
+        }
+
+        // Load Data
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    accounts = JSON.parse(raw);
+                } else {
+                    accounts = getInitialData();
+                    saveData();
+                }
+            } catch (e) {
+                console.error('Error loading data:', e);
+                accounts = getInitialData();
+            }
+        }
+
+        // Save Data
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+            } catch (e) {
+                console.error('Error saving data:', e);
+                showToast('هێشتر وێنە گەلەک زۆرن، هندەک وێنێن کەڤن بسڕەوە', true);
+            }
+        }
+
+        // Compress & Convert Uploaded Image to DataURL
+        let tempReceiptBase64 = null;
+
+        function handleImageUpload(event, previewId, placeholderId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Compress as JPEG to keep localStorage lightweight
+                    tempReceiptBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    const previewEl = document.getElementById(previewId);
+                    const placeholderEl = document.getElementById(placeholderId);
+                    previewEl.src = tempReceiptBase64;
+                    previewEl.classList.remove('hidden');
+                    placeholderEl.classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetImagePreview(previewId, placeholderId) {
+            tempReceiptBase64 = null;
+            const previewEl = document.getElementById(previewId);
+            const placeholderEl = document.getElementById(placeholderId);
+            previewEl.src = '';
+            previewEl.classList.add('hidden');
+            placeholderEl.classList.remove('hidden');
+        }
+
+        function openImageViewer(src) {
+            document.getElementById('viewerImageSrc').src = src;
+            openModal('imageViewerModal');
+        }
+
+        // Show Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            const icon = document.getElementById('toastIcon');
+            
+            msg.textContent = message;
+            icon.className = isError ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-emerald-400';
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Switch Tab
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabCust = document.getElementById('tabCustomers');
+            const tabComp = document.getElementById('tabCompanies');
+            const addBtn = document.getElementById('addBtn');
+            const printTitle = document.getElementById('printTabTitle');
+
+            if (tab === 'customer') {
+                tabCust.className = 'flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm';
+                tabComp.className = 'flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                addBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2 whitespace-nowrap';
+                printTitle.textContent = 'لیستا قەرزێن خەلکی';
+            } else {
+                tabComp.className = 'flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 bg-white text-rose-700 shadow-sm';
+                tabCust.className = 'flex-1 lg:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                addBtn.className = 'bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2 whitespace-nowrap';
+                printTitle.textContent = 'لیستا قەرزێن شەرکان';
+            }
+
+            renderTable();
+        }
+
+        // Update Summary Cards
+        function updateDashboard() {
+            const customers = accounts.filter(a => a.type === 'customer');
+            const companies = accounts.filter(a => a.type === 'company');
+
+            const totalCust = customers.reduce((sum, a) => sum + Number(a.balance || 0), 0);
+            const totalComp = companies.reduce((sum, a) => sum + Number(a.balance || 0), 0);
+            const net = totalCust - totalComp;
+
+            document.getElementById('totalCustomersDebt').textContent = formatIQD(totalCust);
+            document.getElementById('customerCountBadge').textContent = `${customers.length} هەژمار`;
+
+            document.getElementById('totalCompaniesDebt').textContent = formatIQD(totalComp);
+            document.getElementById('companyCountBadge').textContent = `${companies.length} شەرکە`;
+
+            const netEl = document.getElementById('netBalanceValue');
+            const netAccent = document.getElementById('netBalanceAccent');
+            const netIconBg = document.getElementById('netBalanceIconBg');
+            const netDesc = document.getElementById('netBalanceDesc');
+
+            netEl.textContent = formatIQD(Math.abs(net));
+            if (net >= 0) {
+                netEl.className = 'text-2xl sm:text-3xl font-bold text-emerald-700';
+                netAccent.className = 'absolute top-0 left-0 w-1.5 h-full bg-emerald-500';
+                netIconBg.className = 'w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center';
+                netDesc.textContent = 'مە ل دەف خەلکی پترە ژ قەرزێ شەرکان';
+            } else {
+                netEl.className = 'text-2xl sm:text-3xl font-bold text-rose-700';
+                netAccent.className = 'absolute top-0 left-0 w-1.5 h-full bg-rose-500';
+                netIconBg.className = 'w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center';
+                netDesc.textContent = 'قەرزێ شەرکان ل سەر مە پترە';
+            }
+        }
+
+        // Render Table
+        function renderTable() {
+            const tbody = document.getElementById('accountsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filtered = accounts
+                .filter(a => a.type === currentTab)
+                .filter(a => {
+                    if (!query) return true;
+                    return a.name.toLowerCase().includes(query) || (a.phone && a.phone.toLowerCase().includes(query));
+                });
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach((acc, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/80 transition group';
+                    
+                    const amountColor = currentTab === 'customer' ? 'text-emerald-700' : 'text-rose-700';
+                    const badgeBg = currentTab === 'customer' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+
+                    tr.innerHTML = `
+                        <td class="py-4 px-4 sm:px-6 text-slate-400 font-medium">${index + 1}</td>
+                        <td class="py-4 px-4 sm:px-6">
+                            <div class="font-bold text-slate-900">${escapeHtml(acc.name)}</div>
+                            <div class="text-xs text-slate-400 md:hidden mt-0.5">${acc.lastUpdated || ''}</div>
+                        </td>
+                        <td class="py-4 px-4 sm:px-6 text-slate-600" dir="ltr">
+                            <span class="block text-right">${escapeHtml(acc.phone || '—')}</span>
+                        </td>
+                        <td class="py-4 px-4 sm:px-6">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg border text-xs sm:text-sm font-bold ${badgeBg}">
+                                ${formatIQD(acc.balance)}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 sm:px-6 text-slate-500 text-xs hidden md:table-cell">${acc.lastUpdated || '—'}</td>
+                        <td class="py-4 px-4 sm:px-6 text-center no-print">
+                            <div class="flex items-center justify-center gap-1.5 sm:gap-2">
+                                <button onclick="openTransactionModal('${acc.id}')" title="دانان / وەرگرتن" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-money-bill-transfer"></i>
+                                    <span class="hidden sm:inline">دانان / وەرگرتن</span>
+                                </button>
+                                <button onclick="openHistoryModal('${acc.id}')" title="مێژوو" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs transition">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </button>
+                                <button onclick="openDeleteModal('${acc.id}')" title="سڕینەوە" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            updateDashboard();
+        }
+
+        // Escape HTML helper
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Open Add Account Modal
+        function openAddAccountModal() {
+            document.getElementById('addAccountForm').reset();
+            resetImagePreview('accReceiptPreview', 'accReceiptPlaceholder');
+            document.getElementById('accDate').value = getTodayStr();
+            const title = currentTab === 'customer' ? 'زێدەکرنا قەرزێ خەلکی' : 'زێدەکرنا قەرزێ شەرکان';
+            document.getElementById('addModalTitle').textContent = title;
+            const saveBtn = document.getElementById('saveAccountBtn');
+            saveBtn.className = currentTab === 'customer' 
+                ? 'px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-sm'
+                : 'px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition shadow-sm';
+            openModal('addAccountModal');
+        }
+
+        // Handle Add Account Submit
+        function handleAddAccount(e) {
+            e.preventDefault();
+            const name = document.getElementById('accName').value.trim();
+            const phone = document.getElementById('accPhone').value.trim();
+            const amount = Number(document.getElementById('accAmount').value) || 0;
+            const date = document.getElementById('accDate').value || getTodayStr();
+            const note = document.getElementById('accNote').value.trim();
+
+            if (!name) return;
+
+            const newAccount = {
+                id: 'acc_' + Date.now(),
+                type: currentTab,
+                name,
+                phone,
+                balance: amount,
+                lastUpdated: date,
+                history: (amount > 0 || tempReceiptBase64) ? [
+                    {
+                        id: 'tx_' + Date.now(),
+                        type: 'debt',
+                        amount,
+                        date,
+                        note: note || 'قەرزێ دەستپێکێ',
+                        receipt: tempReceiptBase64 || null
+                    }
+                ] : []
+            };
+
+            accounts.unshift(newAccount);
+            saveData();
+            closeModal('addAccountModal');
+            renderTable();
+            showToast('هەژمارا نووی سەرکەوتیانە هاتە تۆمارکرن');
+        }
+
+        // Open Transaction Modal
+        function openTransactionModal(id) {
+            const acc = accounts.find(a => a.id === id);
+            if (!acc) return;
+
+            document.getElementById('transactionForm').reset();
+            resetImagePreview('txReceiptPreview', 'txReceiptPlaceholder');
+            document.getElementById('txAccountId').value = id;
+            document.getElementById('txAccountName').textContent = acc.name;
+            document.getElementById('txCurrentBalance').textContent = formatIQD(acc.balance);
+            document.getElementById('txDate').value = getTodayStr();
+            openModal('transactionModal');
+        }
+
+        // Handle Transaction Submit
+        function handleTransaction(e) {
+            e.preventDefault();
+            const id = document.getElementById('txAccountId').value;
+            const txType = document.querySelector('input[name="txType"]:checked').value; // 'payment' | 'debt'
+            const amount = Number(document.getElementById('txAmount').value) || 0;
+            const date = document.getElementById('txDate').value || getTodayStr();
+            const note = document.getElementById('txNote').value.trim();
+
+            const acc = accounts.find(a => a.id === id);
+            if (!acc || amount <= 0) return;
+
+            if (txType === 'payment') {
+                acc.balance = Math.max(0, Number(acc.balance) - amount);
+            } else {
+                acc.balance = Number(acc.balance) + amount;
+            }
+
+            acc.lastUpdated = date;
+            if (!acc.history) acc.history = [];
+            acc.history.unshift({
+                id: 'tx_' + Date.now(),
+                type: txType,
+                amount,
+                date,
+                note: note || (txType === 'payment' ? 'دانان / وەرگرتنا پارەی' : 'زێدەکرنا قەرزی'),
+                receipt: tempReceiptBase64 || null
+            });
+
+            saveData();
+            closeModal('transactionModal');
+            renderTable();
+            showToast('مامەڵە سەرکەوتیانە هاتە تۆمارکرن');
+        }
+
+        // Open History Modal
+        function openHistoryModal(id) {
+            const acc = accounts.find(a => a.id === id);
+            if (!acc) return;
+
+            document.getElementById('historyAccountName').textContent = acc.name;
+            document.getElementById('historyTotalBalance').textContent = formatIQD(acc.balance);
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+
+            if (!acc.history || acc.history.length === 0) {
+                list.innerHTML = '<p class="text-center text-sm text-slate-400 py-8">چ مێژوو نینن بۆ ڤێ هەژمارێ.</p>';
+            } else {
+                acc.history.forEach(item => {
+                    const isPay = item.type === 'payment';
+                    const card = document.createElement('div');
+                    card.className = 'p-3.5 rounded-xl border border-slate-100 bg-slate-50/70 space-y-2.5';
+                    
+                    const receiptHtml = item.receipt ? `
+                        <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between">
+                            <span class="text-xs text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-invoice text-slate-400"></i> وێنێ وەسڵێ / بەلگە:
+                            </span>
+                            <button type="button" onclick="openImageViewer('${item.receipt}')" class="group relative w-14 h-10 rounded-lg overflow-hidden border border-slate-300 shadow-sm hover:ring-2 hover:ring-emerald-500 transition">
+                                <img src="${item.receipt}" alt="وەسڵ" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-slate-900/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-white text-xs">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i>
+                                </div>
+                            </button>
+                        </div>
+                    ` : '';
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${isPay ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}">
+                                    <i class="fa-solid ${isPay ? 'fa-arrow-down' : 'fa-arrow-up'} text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-slate-800">${escapeHtml(item.note)}</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">${item.date} • ${isPay ? 'دانان (کێمکرن)' : 'قەرزێ نووی'}</div>
+                                </div>
+                            </div>
+                            <div class="font-bold text-sm shrink-0 ${isPay ? 'text-emerald-700' : 'text-rose-700'}">
+                                ${isPay ? '-' : '+'}${formatIQD(item.amount)}
+                            </div>
+                        </div>
+                        ${receiptHtml}
+                    `;
+                    list.appendChild(card);
+                });
+            }
+
+            openModal('historyModal');
+        }
+
+        // Open Delete Confirmation Modal
+        function openDeleteModal(id) {
+            const acc = accounts.find(a => a.id === id);
+            if (!acc) return;
+
+            document.getElementById('deleteTargetId').value = id;
+            document.getElementById('deleteTargetName').textContent = acc.name;
+            openModal('deleteModal');
+        }
+
+        // Confirm Delete
+        function confirmDelete() {
+            const id = document.getElementById('deleteTargetId').value;
+            accounts = accounts.filter(a => a.id !== id);
+            saveData();
+            closeModal('deleteModal');
+            renderTable();
+            showToast('هەژمار سەرکەوتیانە هاتە سڕینەوە');
+        }
+
+        // Export Backup (JSON File)
+        function exportBackup() {
+            try {
+                const dataStr = JSON.stringify(accounts, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `HakarMarket_Backup_${getTodayStr()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('فایلێ پاشەکەوتێ سەرکەوتیانە هاتە دابەزاندن');
+            } catch (e) {
+                console.error('Export error:', e);
+                showToast('کێشەیەک د پاشەکەوتکرنێ دا چێبوو', true);
+            }
+        }
+
+        // Import Backup (Restore from JSON File)
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        accounts = imported;
+                        saveData();
+                        renderTable();
+                        showToast('هەموو داتا ب سەرکەفتیانە هاتنە ڤەگەڕاندن');
+                    } else {
+                        showToast('فایلێ هەلبژارتی یێ دروست نینە', true);
+                    }
+                } catch (err) {
+                    console.error('Import error:', err);
+                    showToast('کێشەیەک د خواندنا فایلی دا هەیە', true);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = getTodayStr();
+            document.getElementById('currentDateDisplay').textContent = today;
+            document.getElementById('printDateDisplay').textContent = today;
+            document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+            loadData();
+            renderTable();
+        });
+    </script>
+</body>
+</html>
